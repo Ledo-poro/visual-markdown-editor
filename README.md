@@ -19,33 +19,40 @@ A modern, lightning-fast live markdown editor built with **React**, **Vite**, an
 - **PDF Export**: Generate and download styled A4 PDFs of your rendered markdown instantly using `html2pdf.js`.
 - **In-App Guide Modal & Standalone Guide Page**: Comprehensive syntax reference table and theme previews.
 - **React Router Navigation**: Seamless transitions between Editor, Settings, and Guide views.
+- **Email and Password Authentication**: Sign up, sign in, session persistence, and sign out with Better Auth and PostgreSQL.
 
 ---
 
 ## 🚀 Getting Started
 
 ### Prerequisites
-- Node.js (v18+ recommended)
+- Node.js (v20.19+ or v22.12+)
 - npm
+- PostgreSQL
 
 ### Installation & Development
 
-1. Navigate to the React app directory:
-   ```bash
-   cd "react-app"
-   ```
-
-2. Install dependencies:
+1. Install dependencies:
    ```bash
    npm install
    ```
 
-3. Start the development server (Vite):
+2. Copy `.env.example` to `.env` and set `DATABASE_URL` to your PostgreSQL connection string. Set `BETTER_AUTH_SECRET` to a random secret of at least 32 characters. Keep `.env` private.
+
+3. Create the configured PostgreSQL database if it is missing, then create the Better Auth tables:
+   ```bash
+   npm run auth:migrate
+   ```
+   The configured PostgreSQL role needs permission to create databases when the database does not already exist. Otherwise, create it with an admin role and rerun the command.
+
+4. Start the API and Vite development servers:
    ```bash
    npm run dev
    ```
 
-4. Open your browser at `http://localhost:5173`.
+5. Open `http://localhost:5173`. Visit `/auth` to create an account or sign in.
+
+The Vite server proxies `/api/auth` to the Express API on port `3000`. For deployment, serve the frontend and route `/api/auth/*` to the Express server on the same origin. Set `BETTER_AUTH_URL` to the public auth server URL and `CLIENT_URL` to the frontend origin.
 
 ### Production Build
 
@@ -64,35 +71,32 @@ npm run preview
 ## 📂 Project Structure
 
 ```
-react-app/
-├── index.html                  # HTML entry point with html2pdf CDN
-├── package.json                # Dependencies and scripts
-├── vite.config.js              # Vite configuration
-└── src/
-    ├── main.jsx                # React DOM root + CSS imports
-    ├── App.jsx                 # Router & ThemeProvider setup
-    ├── context/
-    │   └── ThemeContext.jsx    # Global theme state & localStorage sync
-    ├── data/
-    │   └── themes.js           # Theme definitions (metadata & symbols)
-    ├── components/
-    │   ├── Layout/
-    │   │   └── Topbar.jsx      # Navigation header & branding
-    │   ├── Editor/
-    │   │   └── EditorPanel.jsx # Split-pane editor, toolbar & live preview
-    │   ├── Guide/
-    │   │   ├── GuideModal.jsx  # In-app guide modal overlay
-    │   │   └── GuidePage.jsx   # Standalone guide view
-    │   └── Settings/
-    │       └── SettingsPage.jsx# Theme selector grid & settings apply
-    ├── utils/
-    │   ├── markdown.js         # Custom lightweight markdown parser
-    │   └── exportPdf.js        # html2pdf export utility
-    └── styles/
-        ├── base.css            # Reset & root variables
-        ├── layout.css          # Grid, shell, panels, textarea & preview
-        ├── theme.css           # 6 theme color definitions & ghost buttons
-        └── guide.css           # Modal & guide cards styling
+visual-markdown-editor/
+   .env.example
+   index.html
+   package.json
+   server/auth.js
+   server/ensure-database.js
+   server/index.js
+   vite.config.js
+   src/App.jsx
+   src/main.jsx
+   src/lib/auth-client.js
+   src/context/ThemeContext.jsx
+   src/data/themes.js
+   src/components/Auth/AuthPage.jsx
+   src/components/Editor/EditorPanel.jsx
+   src/components/Guide/GuideModal.jsx
+   src/components/Guide/GuidePage.jsx
+   src/components/Layout/Topbar.jsx
+   src/components/Settings/SettingsPage.jsx
+   src/utils/exportPdf.js
+   src/utils/markdown.js
+   src/styles/auth.css
+   src/styles/base.css
+   src/styles/guide.css
+   src/styles/layout.css
+   src/styles/theme.css
 ```
 
 ---

@@ -17,6 +17,7 @@ export default function Topbar() {
                 <Link to="/" className={location.pathname === "/" ? "active" : ""}>Editor</Link>
                 <Link to="/settings" className={location.pathname === "/settings" ? "active" : ""}>Settings</Link>
                 <Link to="/guide" className={location.pathname === "/guide" ? "active" : ""}>Guide</Link>
+                <Link to="/auth" className={location.pathname === "/auth" ? "active" : ""}>Account</Link>
             </nav>
         </header>
     );
